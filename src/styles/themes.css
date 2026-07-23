@@ -1,0 +1,160 @@
+/*
+ * Theme system: every visual token is a CSS custom property. Switching
+ * themes is just swapping `data-theme` on <html> — no component logic
+ * needs to know a theme changed. Themes are data, not code.
+ */
+
+:root {
+  --font-heading: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 1px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 10px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14), 0 4px 10px rgba(15, 23, 42, 0.08);
+  --shadow-lift: 0 18px 34px rgba(15, 23, 42, 0.22), 0 6px 14px rgba(15, 23, 42, 0.14);
+}
+
+/* ---------------------------------------------------------------- */
+/* Sports (default) — energetic, cartoon-friendly, bold accents     */
+/* ---------------------------------------------------------------- */
+:root,
+[data-theme='sports'] {
+  --color-bg: #f3f6fb;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-border: #dfe6f2;
+  --color-text: #16213a;
+  --color-text-muted: #5b6a8a;
+
+  --color-primary: #ff6b35;
+  --color-primary-hover: #e85a28;
+  --color-primary-contrast: #ffffff;
+
+  --color-accent: #1d9bf0;
+  --color-accent-2: #2ecc71;
+
+  --color-success: #22a55e;
+  --color-warning: #f5a623;
+  --color-danger: #e5484d;
+
+  --color-todo: #94a3c4;
+  --color-in_progress: #1d9bf0;
+  --color-in_review: #f5a623;
+  --color-done: #22a55e;
+}
+
+/* ---------------------------------------------------------------- */
+/* Spring — soft greens/pinks, fresh                                  */
+/* ---------------------------------------------------------------- */
+[data-theme='spring'] {
+  --color-bg: #f4faf3;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-border: #dcefdb;
+  --color-text: #223326;
+  --color-text-muted: #5f7864;
+
+  --color-primary: #ec7fa9;
+  --color-primary-hover: #e0679a;
+  --color-primary-contrast: #ffffff;
+
+  --color-accent: #7bc67e;
+  --color-accent-2: #ffd6e8;
+
+  --color-success: #4caf50;
+  --color-warning: #f0b429;
+  --color-danger: #e0607e;
+
+  --color-todo: #b7cdb9;
+  --color-in_progress: #7bc67e;
+  --color-in_review: #f0b429;
+  --color-done: #4caf50;
+}
+
+/* ---------------------------------------------------------------- */
+/* Summer — warm yellows/blues, bright                                */
+/* ---------------------------------------------------------------- */
+[data-theme='summer'] {
+  --color-bg: #fffaf0;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-border: #ffe8b3;
+  --color-text: #21324a;
+  --color-text-muted: #5c6f8c;
+
+  --color-primary: #ffb703;
+  --color-primary-hover: #f0a500;
+  --color-primary-contrast: #21324a;
+
+  --color-accent: #219ebc;
+  --color-accent-2: #8ecae6;
+
+  --color-success: #2a9d8f;
+  --color-warning: #ffb703;
+  --color-danger: #e76f51;
+
+  --color-todo: #bcd4e6;
+  --color-in_progress: #219ebc;
+  --color-in_review: #ffb703;
+  --color-done: #2a9d8f;
+}
+
+/* ---------------------------------------------------------------- */
+/* Autumn — oranges/browns, cozy                                     */
+/* ---------------------------------------------------------------- */
+[data-theme='autumn'] {
+  --color-bg: #fbf3ec;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #fffaf6;
+  --color-border: #ecd9c6;
+  --color-text: #3a2a1e;
+  --color-text-muted: #7a6350;
+
+  --color-primary: #c1502e;
+  --color-primary-hover: #a84325;
+  --color-primary-contrast: #ffffff;
+
+  --color-accent: #b08968;
+  --color-accent-2: #e8a86b;
+
+  --color-success: #6a8532;
+  --color-warning: #d98324;
+  --color-danger: #a8302a;
+
+  --color-todo: #d9c3ac;
+  --color-in_progress: #b08968;
+  --color-in_review: #d98324;
+  --color-done: #6a8532;
+}
+
+/* ---------------------------------------------------------------- */
+/* Winter — cool blues/whites, crisp                                  */
+/* ---------------------------------------------------------------- */
+[data-theme='winter'] {
+  --color-bg: #f1f6fb;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-border: #dbe6f2;
+  --color-text: #1c2b3a;
+  --color-text-muted: #5a728a;
+
+  --color-primary: #3a86ff;
+  --color-primary-hover: #2f70dd;
+  --color-primary-contrast: #ffffff;
+
+  --color-accent: #8ecae6;
+  --color-accent-2: #adb5bd;
+
+  --color-success: #43aa8b;
+  --color-warning: #f0c419;
+  --color-danger: #ef476f;
+
+  --color-todo: #c2d4e3;
+  --color-in_progress: #3a86ff;
+  --color-in_review: #f0c419;
+  --color-done: #43aa8b;
+}
