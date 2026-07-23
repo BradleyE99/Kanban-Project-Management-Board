@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './AuthContext'
-import type { ThemeName, WidgetKey } from '../types'
+import type { ThemeName, WidgetKey, TaskCategory } from '../types'
 import type { WidgetLayoutItem } from '../types'
 
 const DEFAULT_THEME: ThemeName = 'sports'
@@ -22,12 +22,15 @@ const DEFAULT_LAYOUT: WidgetLayoutItem[] = [
   { i: 'team', x: 8, y: 18, w: 4, h: 6, minW: 3, minH: 4 },
 ]
 
+const DEFAULT_CATEGORY_FILTER: TaskCategory | 'all' = 'all'
+
 const LOCAL_STORAGE_KEY = 'playboard.preferences.v1'
 
 interface PreferencesState {
   theme: ThemeName
   widgetVisibility: Record<WidgetKey, boolean>
   widgetLayout: WidgetLayoutItem[]
+  categoryFilter: TaskCategory | 'all'
 }
 
 interface PreferencesContextValue extends PreferencesState {
@@ -35,6 +38,7 @@ interface PreferencesContextValue extends PreferencesState {
   setTheme: (theme: ThemeName) => void
   toggleWidget: (key: WidgetKey) => void
   setWidgetLayout: (layout: WidgetLayoutItem[]) => void
+  setCategoryFilter: (filter: TaskCategory | 'all') => void
 }
 
 const PreferencesContext = createContext<PreferencesContextValue | undefined>(undefined)
@@ -66,6 +70,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     cached?.widgetVisibility ?? DEFAULT_VISIBILITY,
   )
   const [widgetLayout, setWidgetLayoutState] = useState<WidgetLayoutItem[]>(cached?.widgetLayout ?? DEFAULT_LAYOUT)
+  const [categoryFilter, setCategoryFilterState] = useState<TaskCategory | 'all'>(
+    cached?.categoryFilter ?? DEFAULT_CATEGORY_FILTER,
+  )
   const [loading, setLoading] = useState(true)
   const hasLoadedFromServer = useRef(false)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -102,10 +109,12 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
           theme: (data.theme as ThemeName) ?? DEFAULT_THEME,
           widgetVisibility: { ...DEFAULT_VISIBILITY, ...(data.widget_visibility as Record<WidgetKey, boolean>) },
           widgetLayout: data.widget_layout?.length ? data.widget_layout : DEFAULT_LAYOUT,
+          categoryFilter: (data.category_filter as TaskCategory | 'all') ?? DEFAULT_CATEGORY_FILTER,
         }
         setThemeState(next.theme)
         setWidgetVisibility(next.widgetVisibility)
         setWidgetLayoutState(next.widgetLayout)
+        setCategoryFilterState(next.categoryFilter)
         writeLocalCache(next)
       } else {
         // First visit for this identity: seed a row with current (default) state.
@@ -114,6 +123,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
           theme,
           widget_visibility: widgetVisibility,
           widget_layout: widgetLayout,
+          category_filter: categoryFilter,
         })
       }
 
@@ -134,7 +144,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     if (!userId || !hasLoadedFromServer.current) return
     const currentUserId = userId
 
-    const next: PreferencesState = { theme, widgetVisibility, widgetLayout }
+    const next: PreferencesState = { theme, widgetVisibility, widgetLayout, categoryFilter }
     writeLocalCache(next)
 
     if (saveTimer.current) clearTimeout(saveTimer.current)
@@ -144,19 +154,21 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         theme: next.theme,
         widget_visibility: next.widgetVisibility,
         widget_layout: next.widgetLayout,
+        category_filter: next.categoryFilter,
       })
     }, 500)
 
     return () => {
       if (saveTimer.current) clearTimeout(saveTimer.current)
     }
-  }, [userId, theme, widgetVisibility, widgetLayout])
+  }, [userId, theme, widgetVisibility, widgetLayout, categoryFilter])
 
   const value = useMemo<PreferencesContextValue>(
     () => ({
       theme,
       widgetVisibility,
       widgetLayout,
+      categoryFilter,
       loading,
       setTheme: setThemeState,
       toggleWidget: (key: WidgetKey) => {
@@ -164,8 +176,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         setWidgetVisibility((prev) => ({ ...prev, [key]: !prev[key] }))
       },
       setWidgetLayout: setWidgetLayoutState,
+      setCategoryFilter: setCategoryFilterState,
     }),
-    [theme, widgetVisibility, widgetLayout, loading],
+    [theme, widgetVisibility, widgetLayout, categoryFilter, loading],
   )
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>

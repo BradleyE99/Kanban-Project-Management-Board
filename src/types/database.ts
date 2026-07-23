@@ -43,6 +43,7 @@ export type UserPreferencesRow = {
   theme: string
   widget_visibility: Record<string, boolean>
   widget_layout: WidgetLayoutItem[]
+  category_filter: TaskCategory | 'all'
   updated_at: string
 }
 

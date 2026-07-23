@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Dumbbell, BookOpen, ChefHat, Briefcase, Users } from 'lucide-react'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import type { TaskCategory, TaskPriority, TaskStatus } from '../../types'
 import type { NewTaskInput } from '../../hooks/useTasks'
+import { combineDateAndTime } from '../../lib/time'
 
 const QUICK_ADD_PRESETS: { label: string; icon: typeof Dumbbell; title: string; category: TaskCategory }[] = [
   { label: 'Workout', icon: Dumbbell, title: 'Work out', category: 'personal' },
@@ -19,27 +20,38 @@ const inputClass =
 export function NewTaskModal({
   open,
   defaultStatus,
+  defaultCategory,
   onClose,
   onCreate,
 }: {
   open: boolean
   defaultStatus: TaskStatus
+  defaultCategory?: TaskCategory
   onClose: () => void
   onCreate: (input: NewTaskInput) => Promise<void>
 }) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [priority, setPriority] = useState<TaskPriority>('normal')
-  const [category, setCategory] = useState<TaskCategory>('personal')
+  const [category, setCategory] = useState<TaskCategory>(defaultCategory ?? 'personal')
   const [dueDate, setDueDate] = useState('')
+  const [time, setTime] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  // Each time the modal opens, reflect whatever category the board is
+  // currently filtered to — e.g. opening "+ New Task" while viewing Work
+  // should default to a Work task, not silently fall back to Personal.
+  useEffect(() => {
+    if (open) setCategory(defaultCategory ?? 'personal')
+  }, [open, defaultCategory])
 
   function reset() {
     setTitle('')
     setDescription('')
     setPriority('normal')
-    setCategory('personal')
+    setCategory(defaultCategory ?? 'personal')
     setDueDate('')
+    setTime('')
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -52,6 +64,7 @@ export function NewTaskModal({
       priority,
       category,
       due_date: dueDate || null,
+      start_time: combineDateAndTime(dueDate, time),
       status: defaultStatus,
     })
     setSubmitting(false)
@@ -141,18 +154,37 @@ export function NewTaskModal({
           </div>
         </div>
 
-        <div>
-          <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
-            Due date (optional)
-          </label>
-          <input
-            type="date"
-            value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
-            className={inputClass}
-            style={{ borderColor: 'var(--color-border)', background: 'var(--color-bg)', color: 'var(--color-text)' }}
-          />
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+              Due date (optional)
+            </label>
+            <input
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className={inputClass}
+              style={{ borderColor: 'var(--color-border)', background: 'var(--color-bg)', color: 'var(--color-text)' }}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+              Time of day (optional)
+            </label>
+            <input
+              type="time"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              className={inputClass}
+              style={{ borderColor: 'var(--color-border)', background: 'var(--color-bg)', color: 'var(--color-text)' }}
+            />
+          </div>
         </div>
+        {time && (
+          <p className="-mt-2 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+            Scheduled for {dueDate || 'today'} at {time} — it'll show up in order in the Day Planner widget.
+          </p>
+        )}
 
         <div className="mt-2 flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>

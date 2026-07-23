@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   DndContext,
   DragOverlay,
@@ -70,10 +70,9 @@ export function Board({ categoryFilter, search }: { categoryFilter: TaskCategory
   // list changes (initial load, realtime remote change, filter change) —
   // but not while a drag is actively in flight (activeTask set), so we
   // don't yank cards out from under the user's pointer mid-drag.
-  useMemo(() => {
+  useEffect(() => {
     if (!activeTask) setColumns(groupByStatus(filteredTasks))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filteredTasks])
+  }, [filteredTasks, activeTask])
 
   const labelsByTask = (taskId: string) => {
     const ids = new Set(labelIdsForTask(taskId))
@@ -156,6 +155,9 @@ export function Board({ categoryFilter, search }: { categoryFilter: TaskCategory
     }
   }
 
+  const categoryLabel = categoryFilter === 'all' ? 'All tasks' : categoryFilter === 'work' ? 'Work tasks' : 'Personal tasks'
+  const defaultCategory = categoryFilter === 'all' ? undefined : categoryFilter
+
   return (
     <div className="flex h-full flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
@@ -164,8 +166,16 @@ export function Board({ categoryFilter, search }: { categoryFilter: TaskCategory
           style={{ borderColor: 'var(--color-border)', background: 'var(--color-surface)' }}
         >
           <Search size={15} style={{ color: 'var(--color-text-muted)' }} />
+          <span className="text-xs font-medium" style={{ color: 'var(--color-text)' }}>
+            {categoryLabel}
+          </span>
+          {search.trim() && (
+            <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+              matching "{search.trim()}"
+            </span>
+          )}
           <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-            Use the sidebar search to filter this board
+            · {filteredTasks.length} shown
           </span>
         </div>
         <Button variant="primary" onClick={() => setNewTaskStatus('todo')}>
@@ -181,6 +191,22 @@ export function Board({ categoryFilter, search }: { categoryFilter: TaskCategory
             <Button variant="primary" onClick={() => setNewTaskStatus('todo')}>
               <Plus size={16} /> Add a task
             </Button>
+          }
+        />
+      ) : !loading && filteredTasks.length === 0 ? (
+        <EmptyState
+          title={`No ${categoryLabel.toLowerCase()} yet`}
+          description={
+            search.trim()
+              ? `Nothing matches "${search.trim()}" in this category. Try clearing the search or switching category.`
+              : `Nothing here yet in ${categoryLabel.toLowerCase()} — your other tasks are still safe, just filtered out of view.`
+          }
+          action={
+            !search.trim() && (
+              <Button variant="primary" onClick={() => setNewTaskStatus('todo')}>
+                <Plus size={16} /> Add a {categoryFilter === 'all' ? '' : `${categoryFilter} `}task
+              </Button>
+            )
           }
         />
       ) : (
@@ -223,6 +249,7 @@ export function Board({ categoryFilter, search }: { categoryFilter: TaskCategory
       <NewTaskModal
         open={newTaskStatus !== null}
         defaultStatus={newTaskStatus ?? 'todo'}
+        defaultCategory={defaultCategory}
         onClose={() => setNewTaskStatus(null)}
         onCreate={async (input) => {
           await createTask(input)

@@ -25,7 +25,7 @@ export const WIDGET_LABELS: Record<WidgetKey, string> = {
   board: 'Board',
   stats: 'Stats / Summary',
   sports: 'Sports Corner',
-  upcoming: 'Upcoming / Time Blocks',
+  upcoming: 'Day Planner',
   team: 'Team',
 }
 

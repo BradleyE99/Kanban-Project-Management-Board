@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Trash2, Send } from 'lucide-react'
+import { Trash2, Send, Check } from 'lucide-react'
 import { SlideOver } from '../ui/SlideOver'
 import { Button } from '../ui/Button'
-import { Badge } from '../ui/Badge'
 import { useBoardData } from '../../contexts/BoardDataContext'
 import { useComments } from '../../hooks/useComments'
 import { useActivityLog } from '../../hooks/useActivityLog'
 import type { Task, TaskCategory, TaskPriority, TaskStatus } from '../../types'
 import { COLUMNS } from '../../types'
+import { combineDateAndTime, timeInputFromTimestamp } from '../../lib/time'
 
 const fieldClass = 'w-full rounded-[var(--radius-sm)] border px-3 py-2 text-sm outline-none'
 
@@ -38,11 +38,13 @@ export function TaskDetailPanel({ task, onClose }: { task: Task | null; onClose:
   const [commentDraft, setCommentDraft] = useState('')
   const [title, setTitle] = useState(task?.title ?? '')
   const [description, setDescription] = useState(task?.description ?? '')
+  const [time, setTime] = useState(timeInputFromTimestamp(task?.start_time ?? null))
 
   useEffect(() => {
     setTitle(task?.title ?? '')
     setDescription(task?.description ?? '')
-  }, [task?.id, task?.title, task?.description])
+    setTime(timeInputFromTimestamp(task?.start_time ?? null))
+  }, [task?.id, task?.title, task?.description, task?.start_time])
 
   if (!task) return null
 
@@ -141,12 +143,37 @@ export function TaskDetailPanel({ task, onClose }: { task: Task | null; onClose:
             <input
               type="date"
               value={task.due_date ?? ''}
-              onChange={(e) => commitField('due_date', e.target.value || null)}
+              onChange={(e) => {
+                const nextDueDate = e.target.value || null
+                commitField('due_date', nextDueDate)
+                if (time) commitField('start_time', combineDateAndTime(nextDueDate ?? '', time))
+              }}
+              className={fieldClass}
+              style={{ borderColor: 'var(--color-border)', background: 'var(--color-bg)', color: 'var(--color-text)' }}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+              Time of day
+            </label>
+            <input
+              type="time"
+              value={time}
+              onChange={(e) => {
+                const nextTime = e.target.value
+                setTime(nextTime)
+                commitField('start_time', combineDateAndTime(task.due_date ?? '', nextTime))
+              }}
               className={fieldClass}
               style={{ borderColor: 'var(--color-border)', background: 'var(--color-bg)', color: 'var(--color-text)' }}
             />
           </div>
         </div>
+        {time && (
+          <p className="-mt-3 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+            Scheduled at {time} on {task.due_date || 'today'} — orders it in the Day Planner widget.
+          </p>
+        )}
 
         {/* Labels */}
         <div>
@@ -162,10 +189,19 @@ export function TaskDetailPanel({ task, onClose }: { task: Task | null; onClose:
             {labels.map((label) => {
               const active = activeLabelIds.has(label.id)
               return (
-                <button key={label.id} onClick={() => toggleLabel(task.id, label.id)} className="transition-opacity">
-                  <Badge bg={label.color} fg={active ? '#ffffff' : '#ffffffaa'}>
-                    <span style={{ opacity: active ? 1 : 0.5 }}>{label.name}</span>
-                  </Badge>
+                <button
+                  key={label.id}
+                  onClick={() => toggleLabel(task.id, label.id)}
+                  title={active ? `Remove ${label.name}` : `Attach ${label.name}`}
+                  className="flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors hover:brightness-95"
+                  style={
+                    active
+                      ? { background: label.color, borderColor: label.color, color: '#ffffff' }
+                      : { background: 'var(--color-bg)', borderColor: label.color, color: label.color }
+                  }
+                >
+                  {active && <Check size={12} />}
+                  {label.name}
                 </button>
               )
             })}
@@ -189,16 +225,19 @@ export function TaskDetailPanel({ task, onClose }: { task: Task | null; onClose:
                 <button
                   key={member.id}
                   onClick={() => toggleAssignee(task.id, member.id)}
-                  className="flex items-center gap-1.5 rounded-full border px-2 py-1 text-xs font-medium"
-                  style={{
-                    borderColor: active ? member.avatar_color : 'var(--color-border)',
-                    color: active ? 'var(--color-text)' : 'var(--color-text-muted)',
-                  }}
+                  title={active ? `Unassign ${member.name}` : `Assign ${member.name}`}
+                  className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors hover:brightness-95"
+                  style={
+                    active
+                      ? { background: member.avatar_color, borderColor: member.avatar_color, color: '#ffffff' }
+                      : { background: 'var(--color-bg)', borderColor: member.avatar_color, color: 'var(--color-text)' }
+                  }
                 >
-                  <span
-                    className="h-3.5 w-3.5 rounded-full"
-                    style={{ background: member.avatar_color, opacity: active ? 1 : 0.35 }}
-                  />
+                  {active ? (
+                    <Check size={12} />
+                  ) : (
+                    <span className="h-3.5 w-3.5 rounded-full" style={{ background: member.avatar_color }} />
+                  )}
                   {member.name}
                 </button>
               )

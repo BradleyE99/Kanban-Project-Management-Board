@@ -22,12 +22,15 @@ Supabase Postgres with row-level security.
 
 1. Create a free project at [supabase.com](https://supabase.com).
 2. In **Authentication → Sign In / Up**, enable **Anonymous sign-ins**.
-3. In the SQL editor, run the migration in
-   [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql).
-   It creates every table and enables Row Level Security with a
-   `auth.uid() = user_id` policy on each one.
-4. Grab your **Project URL** and **anon public key** from
-   Project Settings → API.
+3. In the SQL editor, run every file in
+   [`supabase/migrations/`](supabase/migrations/) **in order**
+   (`0001_init.sql`, then `0002_category_filter.sql`). They create every
+   table, enable Row Level Security with a `auth.uid() = user_id` policy
+   on each one, and add the column that remembers the board's active
+   category filter per user.
+4. Grab your **Project URL** and a public key from
+   Project Settings → API → Data API. Prefer the `sb_publishable_...`
+   key over the legacy `anon` JWT — see the troubleshooting note below.
 
 ### 2. Configure environment variables
 
@@ -36,8 +39,8 @@ cp .env.example .env
 ```
 
 Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Never put the
-`service_role` key here — only the public anon key belongs in the
-frontend, and `.env` is gitignored so it never reaches the repo.
+`service_role`/`sb_secret_...` key here — only a public key belongs in
+the frontend, and `.env` is gitignored so it never reaches the repo.
 
 ### 3. Install and run
 
@@ -120,9 +123,33 @@ a subquery — intentional, not an oversight.
   property; switching themes just swaps `data-theme` on `<html>` in
   `src/styles/themes.css`. No component needs to know a theme changed.
 - **One-page app:** everything lives on a single dashboard route — the
-  board and every widget (Stats, Sports Corner, Upcoming, Team) are
+  board and every widget (Stats, Sports Corner, Day Planner, Team) are
   panels in a `react-grid-layout` grid, toggled and repositioned from the
   collapsible left sidebar, persisted to `user_preferences`.
+- **Day Planner:** the "Day Planner" widget groups every task that has a
+  due date and/or time-of-day into date buckets (Overdue / Today /
+  Tomorrow / upcoming dates), ordered chronologically within each day —
+  set a time on any task (New Task modal or the detail panel) to place it
+  precisely in that order, like a lightweight day-by-day calendar.
+
+## Troubleshooting
+
+- **"Invalid API key"** — almost always a copy-paste mistake: the
+  Project Settings → API page has multiple keys/fields close together,
+  and it's easy to select across two of them by accident. Re-copy just
+  the one field using its copy-icon button, don't drag-select text.
+- **"JWT issued at future"** on every request — this happens with the
+  legacy `anon` JWT key format on some newly-provisioned projects (a
+  clock-skew edge case between the key's embedded `iat` claim and the
+  API server). Switching to the newer `sb_publishable_...` key (same
+  Project Settings → API page) resolves it, since that format isn't a
+  timestamped JWT. Prefer it by default.
+- **"Anonymous sign-ins are disabled"** — enable it under
+  **Authentication → Sign In / Up → Anonymous Sign-Ins** and reload; no
+  restart needed.
+- **"Could not find the '...' column of 'user_preferences'"** — a
+  migration hasn't been run yet against this project. Run every file in
+  `supabase/migrations/` in order.
 
 ## Known tradeoffs / what's simplified
 

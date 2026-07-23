@@ -9,12 +9,11 @@ import { SportsWidget } from './components/widgets/SportsWidget'
 import { UpcomingWidget } from './components/widgets/UpcomingWidget'
 import { TeamWidget } from './components/widgets/TeamWidget'
 import { WidgetGrid } from './components/widgets/WidgetGrid'
-import type { TaskCategory, WidgetKey } from './types'
+import type { WidgetKey } from './types'
 
 function AppShell() {
-  const { widgetVisibility, widgetLayout, setWidgetLayout } = usePreferences()
+  const { widgetVisibility, widgetLayout, setWidgetLayout, categoryFilter, setCategoryFilter } = usePreferences()
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
-  const [categoryFilter, setCategoryFilter] = useState<TaskCategory | 'all'>('all')
   const [search, setSearch] = useState('')
 
   const widgetContent: Partial<Record<WidgetKey, React.ReactNode>> = {
